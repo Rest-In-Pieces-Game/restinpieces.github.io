@@ -7,6 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffc928">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="knoedel-krawall.webmanifest">
+<link rel="apple-touch-icon" href="knoedel-icon-180.png">
+<link rel="icon" href="knoedel-icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Knödel Krawall">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
@@ -72,6 +77,7 @@ input{font:800 18px Nunito,sans-serif;color:var(--ink);border:3px solid var(--in
     <div class="row"><input id="name" maxlength="12" aria-label="Dein Name" placeholder="Dein Name" autocomplete="off"><button class="fix" id="bSnd"></button></div>
     <button class="big red" id="bHost">Raum öffnen</button>
     <div class="row"><button class="teal" id="bJoin">Raum beitreten</button><button id="bSolo">Mit Bot üben</button></div>
+    <button class="sun" id="bInst" style="display:none">Auf den Homebildschirm</button>
   </div>
   <div class="tabslot"></div>
 </section>
@@ -111,6 +117,7 @@ input{font:800 18px Nunito,sans-serif;color:var(--ink);border:3px solid var(--in
   <div class="grow scroll" style="display:grid;gap:14px;align-content:start">
     <div class="card"><h2 style="font-size:23px;margin-bottom:6px">Aufgaben</h2><div id="quests"></div></div>
     <div class="card"><div class="row"><h2 style="font-size:23px">Rezeptbuch</h2><div class="pill" id="bCo"></div></div><p class="mut" style="margin:4px 0">Dauerhaft stärker, nur in der Küchenschlacht.</p><div id="recipes"></div></div>
+    <div class="card"><h2 style="font-size:23px">Spielstand</h2><p class="mut" style="margin:4px 0 10px">Wird automatisch auf diesem Gerät gespeichert. Mit dem Code nimmst du ihn mit oder sicherst ihn.</p><div class="row"><button id="bExp">Code kopieren</button><button id="bImp">Code einfügen</button></div></div>
   </div>
   <div class="tabslot"></div>
 </section>
@@ -630,7 +637,7 @@ document.querySelectorAll('.tabslot').forEach(d=>{const n=document.createElement
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),m=e.target.closest('[data-m]');if(t){sfx('tap');show(t.dataset.t==='home'&&Net.on?'lobby':t.dataset.t)}if(m){if(!Net.solo&&!opp)return toast('Warte noch auf die zweite Person');sfx('go');startMode(m.dataset.m)}});
 function show(id){cur=id;for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('#hud').classList.toggle('on',id==='game');$('#emos').classList.remove('on');if(id!=='game'){hideCards();if(id!=='result')setView(360,600)}for(const b of document.querySelectorAll('[data-t]')){b.classList.toggle('on',b.dataset.t===(id==='lobby'?'home':id));if(b.dataset.t==='pot'){b.querySelector('.dot')?.remove();if(S.pots){const d=document.createElement('span');d.className='dot';d.textContent=S.pots;b.append(d)}}}
  ({home:homeUI,lobby:lobbyUI,pot:potUI,ward:wardUI,book:bookUI,result:resUI})[id]?.()}
-function homeUI(){$('#hLv').textContent='Level '+S.lv+' · '+rank(S.lv);$('#hXp').style.width=S.xp/need(S.lv)*100+'%';$('#hCo').textContent=S.co+' Brösel';$('#name').value=S.name;$('#bSnd').textContent=S.snd?'Ton an':'Ton aus'}
+function homeUI(){$('#hLv').textContent='Level '+S.lv+' · '+rank(S.lv);$('#hXp').style.width=S.xp/need(S.lv)*100+'%';$('#hCo').textContent=S.co+' Brösel';if(inApp()&&(S.lv>1||S.xp))$('#bInst').style.display='none';$('#name').value=S.name;$('#bSnd').textContent=S.snd?'Ton an':'Ton aus'}
 $('#name').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,12)||'Knödel';save()});
 $('#bSnd').onclick=()=>{S.snd=S.snd?0:1;if(mast)mast.gain.value=S.snd?.5:0;save();homeUI()};
 const inClaude=()=>!!(window.claude&&claude.use);
@@ -645,7 +652,7 @@ let lobKey='';
 function lobbyUI(){if(cur!=='lobby')return;const on=Net.solo||!!opp,w=$('#wait'),k=[Net.code,on,Net.role].join();$('#modes').style.display=on?'':'none';w.style.display=on?'none':'';const o=Net.solo?BOT:opp;
  if(on){const r=S.riv[o.p];$('#riv').textContent=Net.solo?'Übung mit '+BOT.n+' (halbe Belohnung)':r&&(r.w||r.l||r.b)?`Bilanz ${r.w} : ${r.l}${r.b?' · Koop-Rekord Welle '+r.b:''}`:'Erste Begegnung. Was spielt ihr?'}
  if(k===lobKey&&w.firstChild)return;lobKey=k;if(on)return;
- if(Net.role===0){w.innerHTML='<p style="margin:0;text-align:center">Dein Raumcode</p><div class="f code" style="text-align:center"></div><p class="mut" id="wT" style="text-align:center;margin:4px 0 12px"></p>'+(inClaude()?'':'<button class="red big" id="bShare">Einladung schicken</button>');w.querySelector('.code').textContent=Net.code;const b=$('#bShare');if(b)b.onclick=async()=>{const d={title:'Knödel Krawall',text:'Ich fordere dich heraus! Raumcode '+Net.code,url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());toast('Link kopiert')}}catch(e){if(e.name!=='AbortError')toast('Schick einfach den Code '+Net.code)}}}
+ if(Net.role===0){w.innerHTML='<p style="margin:0;text-align:center">Dein Raumcode</p><div class="f code" style="text-align:center"></div><p class="mut" id="wT" style="text-align:center;margin:4px 0 12px"></p>'+(inClaude()?'':'<button class="red big" id="bShare">Einladung schicken</button>');w.querySelector('.code').textContent=Net.code;const b=$('#bShare');if(b)b.onclick=async()=>{const d={title:'Knödel Krawall',text:'Ich fordere dich heraus! Raumcode '+Net.code+' (hast du Knödel Krawall am Homebildschirm, öffne es dort und tippe auf „Raum beitreten“)',url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());toast('Link kopiert')}}catch(e){if(e.name!=='AbortError')toast('Schick einfach den Code '+Net.code)}}}
  else w.innerHTML='<h2 style="font-size:26px;text-align:center">Suche Raum <span></span></h2><p class="mut" id="wT" style="text-align:center;margin:6px 0 0"></p>',w.querySelector('span').textContent=Net.code}
 setInterval(()=>{if(cur!=='lobby')return;$('#lTop').textContent=Net.solo?'Übung':opp?(Net.lost?'Verbindung wackelt ...':'Verbunden'+(Net.rtt?' · '+round(Net.rtt)+' ms':'')):'';const w=$('#wT');if(!w||opp||Net.solo)return;const s=(Net.now()-Net.since)/1000,ok=Net.room?Net.room.connected():Net.socks.some(q=>q.ok);w.textContent=!ok?(s>9?'Keine Verbindung zum Spielserver. Prüf dein Internet.':'Verbinde ...'):Net.role===0?'Bereit. Sobald ihr beide da seid, geht es los.':s>9?'Noch niemand da. Stimmt der Code, und ist der Raum offen?':'Gleich seid ihr verbunden ...'},400);
 function toLobby(){M=null;show('lobby')}
@@ -697,6 +704,18 @@ function render(dt){const c=X;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,vw
  else if(M&&M.phase==='end'&&(cur==='game'||cur==='result')){endScene(c);drawFX(c)}else{menuScene(c);drawFX(c)}c.restore();
  if(cur==='game'&&M&&M.phase==='play'){const q=G[M.id];if(q.btn){const[x,y]=btnPos(),cd=q===G.gefecht?g.am[me()]<1:P[me()].cd>0;c.globalAlpha=.85;circ(c,x,y+5,43,INK);circ(c,x,y,43,cd?'#b9a9a4':TOM,INK,4);txt(c,q.btn,x,y,17);c.globalAlpha=1}if(inp.j){const j=inp.j;c.globalAlpha=.45;circ(c,j.x,j.y,48,'#fff',INK,3);circ(c,j.x+inp.x*44,j.y+inp.y*44,24,SUN,INK,3);c.globalAlpha=1}if(Net.lost)txt(c,'Verbindung wackelt ...',vw/2,vh*.5,24,TOM,{sc:'#fff'})}
  if(cur==='pot')drawPot(dt);if(cur==='ward'){const w=$('#wcv').getContext('2d');w.setTransform(2,0,0,2,0,0);w.clearRect(0,0,240,150);const d=danceO(S.look[4],T);drawK(w,120+d.x,100+d.y*.8,38,S.look,{mood:'happy',rot:d.rot,sq:d.sq})}}
+// ---------- Homebildschirm und Spielstand ----------
+const inApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+const saveCode=()=>'KK1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function loadCode(s){try{const m=/KK1\.([A-Za-z0-9+/=]+)/.exec(s.replace(/\s/g,''));if(!m)return null;const o=JSON.parse(decodeURIComponent(escape(atob(m[1])))),n=(v,a,b)=>clamp(floor(num(v)),a,b);if(!o||typeof o.pid!=='string')return null;const own={};for(const c of CAT)own[c]=[...new Set([0,...(o.own&&Array.isArray(o.own[c])?o.own[c]:[]).map(num)])].filter(i=>IT[c][i]);const riv={};for(const[k,r]of Object.entries(o.riv||{}))if(r&&typeof r==='object')riv[String(k).slice(0,16)]={w:n(r.w,0,1e6),l:n(r.l,0,1e6),b:n(r.b,0,1e4),n:String(r.n||'').slice(0,12)};
+ const q=(Array.isArray(o.q)?o.q:[]).filter(q=>q&&QP.some(p=>p[0]===q.k)).slice(0,3).map(q=>({k:q.k,n:n(q.n,1,1e4),v:n(q.v,0,1e4),r:n(q.r,0,500)}));
+ return{pid:o.pid.slice(0,16),name:String(o.name||'Knödel').slice(0,12),lv:n(o.lv,1,999),xp:n(o.xp,0,1e6),co:n(o.co,0,1e8),pots:n(o.pots,0,1e5),own,look:CAT.map((c,i)=>{const v=num(o.look&&o.look[i]);return own[c].includes(v)?v:0}),meta:RX.map((r,i)=>n(o.meta&&o.meta[i],0,r[2])),q,qn:n(o.qn,0,1e6),riv,best:n(o.best,0,1e4),pity:n(o.pity,0,99),snd:o.snd?1:0}}catch(e){return null}}
+async function copySave(){const s=saveCode();try{await navigator.clipboard.writeText(s);toast('Spielstand-Code kopiert')}catch(e){modal('Spielstand-Code','<p style="margin:0">Halte den Code gedrückt und kopiere ihn.</p><input id="xc" readonly aria-label="Spielstand-Code">','Fertig',()=>true);$('#xc').value=s;$('#xc').select()}}
+function pasteSave(){modal('Spielstand einfügen','<p style="margin:0">Der Code ersetzt den Spielstand in dieser App.</p><input id="ic" autocomplete="off" aria-label="Spielstand-Code" placeholder="KK1. ...">','Laden',()=>{const o=loadCode($('#ic').value);if(!o){toast('Dieser Code passt nicht. Kopier ihn bitte komplett.');return false}S=o;while(S.q.length<3)S.q.push(newQuest());save();if(mast)mast.gain.value=S.snd?.5:0;sfx('win');toast('Willkommen zurück, '+S.name+'! Level '+S.lv);Net.send('hi',hello());show(cur)})}
+$('#bExp').onclick=copySave;$('#bImp').onclick=pasteSave;
+if(isIOS&&!inApp()&&!inClaude()){$('#bInst').style.display='';$('#bInst').onclick=()=>{modal('Auf den Homebildschirm','<ol style="text-align:left;margin:0;padding-left:22px;display:grid;gap:8px"><li>Kopier deinen Spielstand, denn die App startet sonst bei null.<br><button id="iC" class="sun" style="margin-top:6px">Spielstand kopieren</button></li><li>Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“.</li><li>Öffne die neue App und tippe auf „Spielstand übernehmen“.</li></ol>','Alles klar',()=>true);$('#iC').onclick=async()=>{try{await navigator.clipboard.writeText(saveCode());toast('Spielstand-Code kopiert')}catch(e){copySave()}}}}
+else if(inApp()&&S.lv===1&&!S.xp){const b=$('#bInst');b.textContent='Spielstand übernehmen';b.style.display='';b.onclick=pasteSave}
 size();show('home');requestAnimationFrame(frame);
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h)&&!inClaude()){Net.open(h,1);show('lobby')}}
