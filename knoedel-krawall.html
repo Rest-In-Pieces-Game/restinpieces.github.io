@@ -377,7 +377,7 @@ const QP=[['round','Gewinne {n} Runden',[3,6,10,15]],['match','Spiele {n} Partie
 // Trophäen: [Zähler, Name, Text, Bronze/Silber/Gold]
 const TRX={gold:{1:['skin',28]},party:{1:['hat',33]},duel:{1:['trail',12]}};
 const TR=[['round','Rundenkaiser','Runden gewonnen',[10,50,200]],['match','Dauergast','Partien gespielt',[5,25,100]],['kill','Gemüseschreck','Gemüse verkocht',[100,1000,5000]],['wave','Wellenbrecher','Wellen geschafft',[10,60,250]],['block','Topfputzer','Zutaten abgeräumt',[200,1500,6000]],['hit','Scharfschütze','Treffer im Gefecht',[25,150,600]],['stack','Turmbauer','perfekte Stapler',[10,60,250]],['grab','Langfinger','Leckerbissen geschnappt',[50,400,1500]],['fast','Blitzgneißer','Reaktionen unter 350 ms',[5,40,150]],['slice','Schnippelmeister','Gemüse geschnippelt',[60,500,2000]],['pass','Heiße Ware','Kartoffeln weitergegeben',[10,60,250]],['goal','Torjäger','Tore im Suppen-Hockey',[10,60,250]],['day','Frühaufsteher','Tages-Challenges gespielt',[3,14,50]],['memo','Elefantenhirn','Paare im Memo gefunden',[25,150,600]],['beat','Taktgefühl','perfekte Noten in der Polka',[40,250,1000]],['tstar','Weltenbummler','Sterne auf der Tour',[10,60,140]],['kit','Häuslbauer','Ausbaustufen in der Küche',[3,12,30]],['special','Pyromane','Spezialsteine in der Topf-Schlacht',[10,80,300]],['mstar','Großmeister','Meistersterne verdient',[5,40,150]],['gold','Goldgräber','Goldknödel in der Party geholt',[5,40,150]],['party','Partylöwe','Partys gewonnen',[2,10,40]],['fern','Brieffreund','Fernduelle gewonnen',[2,10,40]],['duel','Duellant','Party-Duelle gewonnen',[3,20,80]],['chest','Topfgucker','Töpfe geöffnet',[5,25,80]]],TRP=[[0,40],[0,120],[1,250]],TRtx=i=>(TRP[i][0]?TRP[i][0]+(TRP[i][0]>1?' Töpfe und ':' Topf und '):'')+TRP[i][1]+' Münzen',TRN=['Bronze','Silber','Gold'];
-const VER='11.4';
+const VER='11.5';
 let S={fd:[],fx:[],gq:0,bp:null,bz:1,ba:.85,bc:0,ps:null,wm:null,shp:null,bg:{},bl:1,nb:0,xm:0,grp:null,ms:{},bk:{},left:0,kit:[0,0,0,0,0,0],song:0,tour:[],ht:1,hb:[0,0,0,0],mus:1,shk:1,bot:3,ban:[],cls:0,pb:{},tot:{},pid:rid(10),name:'',lv:1,xp:0,co:60,pots:2,own:{skin:[0],hat:[0],face:[0],trail:[0],dance:[0],extra:[0]},look:[0,0,0,0,0,0],meta:[0,0,0,0,0],q:[],qn:0,riv:{},best:0,pity:0,snd:1};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.pid){S={...S,...o};if(o.mus===undefined&&o.snd===0)S.mus=0;if(o.bg===undefined&&o.bot===1)S.bot=3}}catch(e){}
 if(!S.name){const k=floor(random()*4);S.look=[k,0,0,0,0,0];if(k)S.own.skin=[0,k];S.st=k;S.name=['Knöderl','Brösel','Nockerl','Strudel','Topfen','Powidl','Griessler','Zwetschki','Semmerl','Germi'][floor(random()*10)];S.neu=1}
@@ -5413,7 +5413,7 @@ const MU_vol=k=>{const on=k==='M'?S.mus:S.snd,v=k==='M'?S.vM:S.vE;return on?Math
 // ---------- Ausgang: Begrenzer, danach eine Kennlinie, die nie über -1,1 dBFS geht ----------
 function MU_aus(x){const l=x.createDynamicsCompressor(),p=x.createGain(),w=x.createWaveShaper(),n=2049,k=new Float32Array(n);l.threshold.value=-9;l.knee.value=6;l.ratio.value=12;l.attack.value=.003;l.release.value=.16;p.gain.value=.5;for(let i=0;i<n;i++){const v=(i/(n-1)*2-1)*2,a=abs(v);k[i]=sign(v)*(a<.6?a:.6+.28*Math.tanh((a-.6)/.28))}w.curve=k;l.connect(p);p.connect(w);w.connect(x.destination);return l}
 // Hall: ein gemeinsamer, kurzer Raum je Tonausgang
-function MU_hall(x,ziel){const c=x.createConvolver(),R=x.sampleRate,n=floor(R*1.15),b=x.createBuffer(2,n,R),r=rng(77);for(let k=0;k<2;k++){const a=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const t=i/R,d=t<.012?0:Math.exp(-t*5.2);y+=(r()*2-1-y)*(.62-.4*min(1,t));a[i]=y*d}}c.buffer=b;const g=x.createGain();g.gain.value=.85;c.connect(g);g.connect(ziel);return c}
+function MU_hall(x,ziel){const c=x.createConvolver(),R=x.sampleRate,n=floor(R*1.15),b=x.createBuffer(2,n,R),r=rng(77);for(let k=0;k<2;k++){const a=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const t=i/R,d=t<.012?0:Math.exp(-t*5.2);y+=(r()*2-1-y)*(.34-.22*min(1,t));a[i]=y*d}}c.buffer=b;const g=x.createGain();g.gain.value=.8;c.connect(g);g.connect(ziel);return c}
 
 // ---------- Instrumente ----------
 const MU_f=m=>440*2**((m-69)/12);
@@ -5421,70 +5421,70 @@ const MU_f=m=>440*2**((m-69)/12);
 function MU_tab(f,R,a){const n=1024,o=new Float32Array(n+1),K=min(60,floor(R*.46/f));for(let k=1;k<=K;k++){const v=a(k);if(!v)continue;const w=TAU*k/n,c=2*cos(w);let p=-sin(w)*v,q=0;for(let i=0;i<n;i++){o[i]+=q;const z=c*q-p;p=q;q=z}}o[n]=o[0];return o}
 // Stehender Ton: Stimmen (Verstimmung in Cent), heller Anfang geht in weichen Klang über
 function MU_ton(f,R,L,o){const n=floor(R*L),y=new Float32Array(n),A=MU_tab(f,R,o.a),B=o.b?MU_tab(f,R,o.b):A,V=o.v||[0],r=rng(o.s||5),at=o.at||.01,dk=o.dk||0,su=o.su??1,x=o.x||.15;for(const c of V){let p=r()*1024;const w=1024*f*2**(c/1200)/R,vb=o.vi||0;for(let i=0;i<n;i++){const t=i/R,m=B===A?1:Math.exp(-t/x);p+=vb?w*(1+vb*min(1,max(0,t-.18)*3)*sin(t*(o.vr||5.4)*TAU)):w;if(p>=1024)p-=1024;const j=p|0,u=p-j;y[i]+=B===A?A[j]+(A[j+1]-A[j])*u:(A[j]+(A[j+1]-A[j])*u)*m+(B[j]+(B[j+1]-B[j])*u)*(1-m)}}let l=0;for(let i=0;i<n;i++){const t=i/R;let v=y[i]*min(1,t/at)*(dk?su+(1-su)*Math.exp(-t/dk):1);if(o.ns){l+=(r()*2-1-l)*.3;v+=l*o.ns*(.3+Math.exp(-t*14))*min(1,t/at)}y[i]=v}return y}
-// Gezupfte Saite. Liefert auch die wahre Tonhöhe, denn die Saitenlänge ist ganzzahlig
-function MU_sai(f,R,L,o){const N=max(2,round(R/f-.5)),n=floor(R*L),y=new Float32Array(n),r=rng(o.s||9),d=o.d;let l=0;const e=new Float32Array(N),pk=max(1,floor(N*(o.p||.18)));for(let i=0;i<N;i++){l+=(r()*2-1-l)*(o.h||.6);e[i]=l}for(let i=0;i<n;i++)y[i]=i<N?e[i]-e[(i+N-pk)%N]*.8:i===N?d*y[0]:d*.5*(y[i-N]+y[i-N-1]);y.wf=R/(N+.5);return y}
 // Schwingende Teiltöne mit eigenem Ausklang (Klavier, Glocken, Platten): [Verhältnis, Stärke, Ausklang in s]
 function MU_teil(f,R,L,P){const n=floor(R*L),y=new Float32Array(n);for(const[k,a,d]of P){if(k*f>R*.46)continue;const w=TAU*k*f/R,q=Math.exp(-1/(d*R)),c=2*cos(w)*q,s=q*q;let p=0,z=sin(w)*a;for(let i=0;i<n;i++){y[i]+=p;const v=c*z-s*p;p=z;z=v}}return y}
 function MU_lp(y,R,f,n=1){const a=1-Math.exp(-TAU*f/R);while(n--){let l=0;for(let i=0;i<y.length;i++)y[i]=l+=(y[i]-l)*a}return y}
 function MU_hp(y,R,f){const a=1-Math.exp(-TAU*f/R);let l=0;for(let i=0;i<y.length;i++){l+=(y[i]-l)*a;y[i]-=l}return y}
 const MU_plus=(y,...l)=>{for(const z of l)for(let i=0;i<y.length&&i<z.length;i++)y[i]+=z[i];return y},
  MU_nor=(y,p=.9)=>{let m=1e-9;for(const v of y)if(abs(v)>m)m=abs(v);m=p/m;for(let i=0;i<y.length;i++)y[i]*=m;const e=min(y.length,300);for(let i=0;i<e;i++)y[y.length-1-i]*=i/e;return y};
+// Gezupft oder angeschlagen, warm: nur ganzzahlige Obertöne, die hohen leiser und schneller weg. Kein Rauschen in der Saite, daher nichts Metallisches
+function MU_zup(f,R,L,o){const P=[],K=min(28,floor((o.g||4200)/f));for(let k=1;k<=max(1,K);k++){const a=(o.p?abs(sin(k*PI*o.p))/sin(PI*o.p):1)/k**(o.s||1.5);if(a>.002)P.push([k,a*(k%2?1:-1),(o.d||.8)*(220/f)**.3/(1+(k-1)*(o.k||.45))])}const y=MU_teil(f,R,L,P),n=floor(R*(o.at||.004));for(let i=0;i<n&&i<y.length;i++)y[i]*=.5-.5*cos(PI*i/n);if(o.ns)MU_plus(y,MU_lp(MU_rau(R,.03,3,t=>min(1,t*600)*EX(-t*150)*o.ns),R,900,2));return y}
+const MU_teil2=(f,R,L,P)=>{const y=MU_teil(f,R,L,P),n=floor(R*.004);for(let i=0;i<n&&i<y.length;i++)y[i]*=.5-.5*cos(PI*i/n);return y};
 // Rauschen und Trommeln
 const MU_rau=(R,L,s,h)=>{const n=floor(R*L),y=new Float32Array(n),r=rng(s);for(let i=0;i<n;i++)y[i]=(r()*2-1)*h(i/R);return y},
  MU_wob=(R,L,F,h)=>{const n=floor(R*L),y=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const t=i/R;p+=F(t)/R;y[i]=sin(TAU*p)*h(t)}return y},EX=Math.exp;
 // Saite mit vollem Grundton (Bass, Pizzicato)
-function MU_st1(f,R,L,o,lp,P){const y=MU_sai(f,R,L,o);return MU_plus(MU_lp(y,R,lp),MU_teil(y.wf,R,L,P))}
-// Gitarre über den Verstärker: ein Ton oder Grundton mit Quint und Oktave
-function MU_amp(f,R,L,ch,mu){const T=ch?[1,1.498,2]:[1];let y=null,wf=f;for(let k=0;k<T.length;k++){const z=MU_sai(f*T[k],R,L,{d:mu?.93:.9985,h:.5,p:.13,s:9+k});if(!k)wf=z.wf;y=y?MU_plus(y,z):z}if(!ch&&!mu)MU_plus(y,MU_ton(wf,R,L,{a:k=>.16/k,vi:.004}));MU_hp(y,R,90);MU_nor(y,1);const n=y.length;for(let i=0;i<n;i++){const t=i/R,g=mu?5:(ch?7:11)+t*5;y[i]=Math.tanh(y[i]*g)*(mu?EX(-t*13):1)}MU_hp(y,R,110);MU_lp(y,R,ch?3000:3600,2);y.wf=wf;return y}
+// Gitarre über einen kleinen, runden Verstärker: ein Ton oder Grundton mit Quint und Oktave
+function MU_amp(f,R,L,ch,mu){const T=ch?[1,1.4983,2]:[1];let y=null;T.forEach((t,k)=>{const z=MU_zup(f*t,R,L,{p:.22,s:1.35,d:mu?.12:ch?1.6:2.4,k:.2,g:3000});if(k)for(let i=0;i<z.length;i++)z[i]*=.7;y=y?MU_plus(y,z):z});MU_nor(y,1);for(let i=0;i<y.length;i++)y[i]=Math.tanh(y[i]*(ch?2:2.8));MU_hp(y,R,80);return MU_lp(y,R,ch?1500:2100,2)}
 // Name: [Berechnung, Lautstärke, links/rechts, Hall, Dauer (s), Schleife ab, Ausklang, Rate]
 const MU_I={
  git:[(f,R,L)=>MU_amp(f,R,L),.38,.12,.26,2.6,1.2,.07,32000],gpo:[(f,R,L)=>MU_amp(f,R,L,1),.24,-.55,.1,2.2,1,.05,32000],gpm:[(f,R,L)=>MU_amp(f,R,L,1,1),.27,-.55,.05,.4,0,.03,32000],
- cle:[(f,R,L)=>MU_lp(MU_sai(f,R,L,{d:.996,h:.55,p:.2}),R,5200),.42,-.45,.22,1.6,0,.12,32000],
- zit:[(f,R,L)=>MU_plus(MU_sai(f,R,L,{d:.9975,h:.85,p:.12}),MU_sai(f*1.0015,R,L,{d:.997,h:.8,p:.3,s:4})),.43,.35,.28,1.7,0,.16,32000],
- piz:[(f,R,L)=>MU_st1(f,R,L,{d:.975,h:.35,p:.3},2600,[[1,.5,.12],[2,.2,.07]]),.54,-.3,.3,.7,0,.1,22050],
- akk:[(f,R,L)=>MU_ton(f,R,L,{a:k=>(k%2?1:.55)/k**.95*(k<9?1:.5),v:[0,11,-9],at:.028}),.27,.24,.18,2.4,1,.05,32000],
- akb:[(f,R,L)=>MU_ton(f,R,L,{a:k=>1/k**1.25,v:[0,7],at:.03}),.22,-.42,.15,2,1,.05,32000],
+ cle:[(f,R,L)=>MU_zup(f,R,L,{p:.27,s:1.6,d:.55,k:.6,g:3200,ns:.12}),.42,-.4,.18,1.6,0,.1,32000],
+ zit:[(f,R,L)=>MU_zup(f,R,L,{p:.3,s:1.55,d:.95,k:.5,g:3800,ns:.15}),.45,.22,.22,2,0,.14,32000],
+ piz:[(f,R,L)=>MU_zup(f,R,L,{p:.35,s:1.5,d:.2,k:.5,g:3000,ns:.2}),.54,-.25,.24,.8,0,.1,32000],
+ akk:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>(k%2?1:.6)/k**1.35,v:[0,5],at:.035,ns:.02}),R,2600),.27,.2,.18,2.4,1,.06,32000],
+ akb:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k**1.5,v:[0,4],at:.03}),R,2000),.22,-.36,.14,2,1,.05,32000],
  tub:[(f,R,L)=>MU_ton(f,R,L,{a:k=>[0,1,.8,.5,.3,.18,.1,.06][k]||0,b:k=>[0,1,.55,.22,.1,.04][k]||0,x:.12,at:.022,dk:.5,su:.55,ns:.05}),.42,0,.08,1.4,.8,.05,22050],
- trp:[(f,R,L)=>MU_ton(f,R,L,{a:k=>EX(-((k-3)**2)/14)*.9+(k<2?.45:0),b:k=>EX(-((k-2)**2)/9),x:.5,at:.032,vi:.004,ns:.02}),.31,.18,.26,2.4,1.2,.06,32000],
- hrn:[(f,R,L)=>MU_ton(f,R,L,{a:k=>1/k**1.7,v:[0,4],at:.06,vi:.003}),.32,-.38,.34,2.4,1.2,.09,22050],
- klr:[(f,R,L)=>MU_ton(f,R,L,{a:k=>(k%2?1:.09)/k**1.05,at:.03,vi:.0035,ns:.03}),.31,-.1,.26,2.4,1.2,.05,32000],
+ trp:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>EX(-((k-2)**2)/9)*.9,b:k=>EX(-((k-1.4)**2)/6),x:.4,at:.04,vi:.004,ns:.02}),R,2800),.31,.16,.24,2.4,1.2,.07,32000],
+ hrn:[(f,R,L)=>MU_ton(f,R,L,{a:k=>1/k**1.9,v:[0,3],at:.06,vi:.003}),.32,-.34,.3,2.4,1.2,.09,32000],
+ klr:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>(k%2?1:.12)/k**1.35,at:.035,vi:.004,ns:.03}),R,3000),.31,-.1,.24,2.4,1.2,.06,32000],
  flo:[(f,R,L)=>MU_ton(f,R,L,{a:k=>[0,1,.32,.12,.04][k]||0,at:.045,vi:.006,ns:.09}),.38,.12,.34,2.4,1.2,.07,32000],
- str:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k,v:[0,9,-10,17,-16],at:.09,vi:.0025}),R,3400),.25,.3,.4,2.8,1.3,.16,32000],
- pad:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k**1.1,v:[0,12,-13],at:.3}),R,1500),.19,.2,.4,3.2,1.6,.35,22050],
+ str:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k**1.3,v:[0,6,-7],at:.11,vi:.003}),R,2100),.25,.26,.34,2.8,1.3,.18,32000],
+ pad:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k**1.5,v:[0,5,-6],at:.3}),R,1100),.19,.2,.34,3.2,1.6,.35,22050],
  cho:[(f,R,L)=>MU_ton(f,R,L,{a:k=>{const q=k*f;return(EX(-(((q-520)/210)**2))+.4*EX(-(((q-1000)/260)**2))+.1/k)},v:[0,8,-9],at:.16,vi:.009,vr:5}),.27,0,.5,2.8,1.4,.22,22050],
  the:[(f,R,L)=>MU_ton(f,R,L,{a:k=>[0,1,.14,.05][k]||0,at:.09,vi:.014,vr:5.8}),.36,.18,.5,2.8,1.4,.14,22050],
- syn:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k,b:k=>1/k**1.6,x:.35,v:[0,10,-11],at:.008,vi:.003}),R,6000),.27,.1,.3,2.4,1.2,.1,32000],
- plu:[(f,R,L)=>MU_ton(f,R,L,{a:k=>1/k,b:k=>k<3?.5/k:0,x:.07,v:[0,8],at:.003,dk:.16,su:.02}),.26,.5,.26,.8,0,.06,32000],
- chi:[(f,R,L)=>MU_ton(f,R,L,{a:k=>sin(k*PI*.25)/k*1.4,at:.003,dk:.3,su:.55,vi:.004}),.26,.08,.12,2,1.2,.03,32000],
+ syn:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k**1.3,b:k=>1/k**2,x:.3,v:[0,5],at:.012,vi:.004}),R,2800),.27,.1,.26,2.4,1.2,.1,32000],
+ plu:[(f,R,L)=>MU_zup(f,R,L,{s:1.7,d:.22,k:.8,g:3600,at:.005}),.3,.36,.24,.9,0,.08,32000],
+ chi:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>sin(k*PI*.25)/k**1.4*1.4,at:.005,dk:.3,su:.55,vi:.004}),R,3200),.26,.08,.12,2,1.2,.03,32000],
  chb:[(f,R,L)=>MU_ton(f,R,L,{a:k=>k%2?1/k**2*(k%4===1?1:-1):0,at:.003}),.30,0,.03,1.2,.6,.02,22050],
- org:[(f,R,L)=>MU_ton(f,R,L,{a:k=>[0,1,.7,.35,.5,.1,.2,0,.3][k]||0,v:[0,3],at:.02}),.23,0,.4,2.4,1.2,.07,32000],
- epi:[(f,R,L)=>MU_teil(f,R,L,[[1,1,.9],[2,.16,.5],[3,.05,.3],[4,.1,.16],[14,.06,.05],[1.003,.35,1.1]]),.42,-.28,.24,2.2,0,.14,32000],
- kla:[(f,R,L)=>{const P=[];for(let k=1;k<13;k++)P.push([k*sqrt(1+.0004*k*k),1/k**1.15*(k===7?.4:1),(1.5/(1+k*.33))*(220/f)**.35],[k*1.0022*sqrt(1+.0004*k*k),.5/k**1.3,1/(1+k*.4)]);return MU_plus(MU_teil(f,R,L,P),MU_lp(MU_rau(R,.05,3,t=>EX(-t*120)*.35),R,2200))},.46,-.08,.2,2,0,.1,32000],
- gls:[(f,R,L)=>MU_teil(f,R,L,[[1,1,.9],[2.756,.34,.4],[5.4,.14,.16],[8.9,.05,.07]]),.27,.42,.4,1.7,0,.3,32000],
- mar:[(f,R,L)=>MU_plus(MU_teil(f,R,L,[[1,1,.26],[3.93,.26,.09],[9.2,.08,.03]]),MU_lp(MU_rau(R,.02,3,t=>EX(-t*300)*.3),R,1800)),.5,.24,.24,.8,0,.12,32000],
- ebs:[(f,R,L)=>MU_st1(f,R,L,{d:.996,h:.6,p:.2},2000,[[1,.8,.9],[2,.25,.5]]),.40,0,.02,1.6,0,.05,22050],
- kbs:[(f,R,L)=>MU_st1(f,R,L,{d:.985,h:.5,p:.25},1700,[[1,.9,.5],[2,.3,.25]]),.44,.04,.05,1.2,0,.06,22050],
- sbs:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k,b:k=>1/k**2,x:.09,v:[0,6],at:.004,dk:.5,su:.6}),R,2200),.32,0,.02,1.4,.8,.03,22050]};
+ org:[(f,R,L)=>MU_ton(f,R,L,{a:k=>[0,1,.5,.22,.2,0,.06][k]||0,at:.03}),.23,0,.34,2.4,1.2,.08,32000],
+ epi:[(f,R,L)=>MU_teil2(f,R,L,[[1,1,1],[2,.14,.5],[3,.07,.25],[4,.03,.12]]),.44,-.2,.22,2.2,0,.14,32000],
+ kla:[(f,R,L)=>MU_zup(f,R,L,{p:.12,s:1.75,d:1.05,k:.38,g:4200,at:.005,ns:.22}),.48,-.08,.18,2.2,0,.11,32000],
+ gls:[(f,R,L)=>MU_teil2(f,R,L,[[1,1,.55],[2,.16,.28],[4,.07,.09]]),.3,.32,.32,1.5,0,.25,32000],
+ mar:[(f,R,L)=>MU_teil2(f,R,L,[[1,1,.24],[4,.13,.06]]),.5,.2,.22,.8,0,.12,32000],
+ ebs:[(f,R,L)=>MU_zup(f,R,L,{p:.3,s:1.7,d:.75,k:.45,g:900}),.42,0,.02,1.6,0,.06,32000],
+ kbs:[(f,R,L)=>MU_zup(f,R,L,{p:.33,s:1.6,d:.42,k:.45,g:900,ns:.1}),.46,.04,.05,1.2,0,.07,32000],
+ sbs:[(f,R,L)=>MU_lp(MU_ton(f,R,L,{a:k=>1/k**1.3,b:k=>1/k**2,x:.09,at:.006,dk:.5,su:.6}),R,1100),.34,0,.02,1.4,.8,.04,32000]};
 // Schlagwerk: [Berechnung, Lautstärke, links/rechts, Hall]
 const MU_D={
  kik:[R=>MU_plus(MU_wob(R,.32,t=>46+110*EX(-t*38),t=>EX(-t*9)),MU_lp(MU_rau(R,.02,2,t=>EX(-t*260)*.5),R,3000)),.60,0,.02],
  kis:[R=>MU_wob(R,.26,t=>50+50*EX(-t*34),t=>min(1,t*300)*EX(-t*13)),.42,0,.03],
- snr:[R=>MU_plus(MU_hp(MU_rau(R,.24,5,t=>EX(-t*19)*.8),R,900),MU_wob(R,.24,t=>180+60*EX(-t*50),t=>EX(-t*24)*.7)),.50,.06,.16],
- snb:[R=>MU_lp(MU_hp(MU_rau(R,.2,6,t=>min(1,t*160)*EX(-t*22)),R,1400),R,7000),.34,.16,.12],
- rim:[R=>MU_teil(1,R,.09,[[1720,.7,.012],[2300,.4,.009],[520,.5,.018]]),.34,.18,.18],
- clp:[R=>MU_lp(MU_hp(MU_rau(R,.24,8,t=>(t<.034?EX(-(t%.011)*170):EX(-(t-.033)*24))*.9),R,800),R,5200),.42,-.22,.24],
- hat:[R=>MU_hp(MU_rau(R,.07,11,t=>EX(-t*75)),R,6500),.25,.42,.02],
- oht:[R=>MU_hp(MU_rau(R,.26,12,t=>EX(-t*13)),R,6200),.21,.42,.04],
- shk:[R=>MU_hp(MU_rau(R,.09,13,t=>min(1,t*50)*EX(-t*42)),R,5000),.25,-.5,.04],
- rid:[R=>MU_plus(MU_hp(MU_rau(R,.5,14,t=>EX(-t*9)*.35),R,7000),MU_teil(1,R,.5,[[5200,.12,.2],[6730,.1,.16],[3870,.07,.12]])),.26,.42,.06],
- cra:[R=>MU_hp(MU_rau(R,1.3,15,t=>EX(-t*3.4)),R,3600),.29,-.4,.12],
+ snr:[R=>MU_plus(MU_lp(MU_hp(MU_rau(R,.2,5,t=>EX(-t*24)*.7),R,700),R,4800),MU_wob(R,.2,t=>175+50*EX(-t*50),t=>EX(-t*24)*.8)),.46,.06,.12],
+ snb:[R=>MU_lp(MU_hp(MU_rau(R,.16,6,t=>min(1,t*160)*EX(-t*26)),R,1000),R,4200),.28,.16,.1],
+ rim:[R=>MU_wob(R,.09,t=>640+90*EX(-t*180),t=>min(1,t*900)*EX(-t*62)),.3,.18,.14],
+ clp:[R=>MU_lp(MU_hp(MU_rau(R,.2,8,t=>(t<.034?EX(-(t%.011)*170):EX(-(t-.033)*30))*.9),R,700),R,3400,2),.42,-.18,.18],
+ hat:[R=>MU_lp(MU_hp(MU_rau(R,.05,11,t=>min(1,t*900)*EX(-t*95)),R,3800),R,7000,2),.17,.3,0],
+ oht:[R=>MU_lp(MU_hp(MU_rau(R,.16,12,t=>min(1,t*500)*EX(-t*24)),R,3600),R,6500,2),.13,.3,.02],
+ shk:[R=>MU_lp(MU_hp(MU_rau(R,.09,13,t=>min(1,t*50)*EX(-t*42)),R,3000),R,6000,2),.2,-.36,.03],
+ rid:[R=>MU_lp(MU_hp(MU_rau(R,.2,14,t=>min(1,t*200)*EX(-t*20)),R,3000),R,5600,2),.15,.3,.04],
+ cra:[R=>MU_lp(MU_hp(MU_rau(R,.9,15,t=>min(1,t*60)*EX(-t*5.5)),R,2400),R,5600,2),.15,-.28,.1],
  tom:[R=>MU_wob(R,.42,t=>92+70*EX(-t*16),t=>EX(-t*8.5)),.50,-.12,.16],
  toh:[R=>MU_wob(R,.34,t=>150+80*EX(-t*18),t=>EX(-t*10)),.44,.16,.16],
  tai:[R=>MU_plus(MU_wob(R,.7,t=>58+46*EX(-t*20),t=>EX(-t*5.4)),MU_lp(MU_rau(R,.06,4,t=>EX(-t*70)*.6),R,1400)),.55,0,.26],
- bel:[R=>MU_teil(1,R,.16,[[587,.6,.05],[845,.55,.045]]),.24,.24,.06],
- sch:[R=>MU_hp(MU_rau(R,.13,17,t=>min(1,t*120)*(EX(-t*30)+.4*EX(-abs(t-.045)*90))),R,6800),.2,-.26,.14],
- pau:[R=>MU_teil(1,R,.9,[[98,1,.42],[147,.45,.24],[196,.3,.2],[258,.14,.1]]),.42,.1,.3],
- tam:[R=>MU_plus(MU_hp(MU_rau(R,.13,18,t=>EX(-t*26)*.5),R,5200),MU_teil(1,R,.13,[[6100,.2,.05],[7900,.18,.04]])),.2,-.3,.1]};
+ bel:[R=>MU_wob(R,.12,t=>470+60*EX(-t*120),t=>min(1,t*800)*EX(-t*40)),.24,.2,.06],
+ sch:[R=>MU_lp(MU_hp(MU_rau(R,.13,17,t=>min(1,t*120)*(EX(-t*30)+.4*EX(-abs(t-.045)*90))),R,3800),R,7000,2),.13,-.22,.1],
+ pau:[R=>MU_teil(1,R,.9,[[98,1,.42],[147,.4,.22],[196,.25,.16]]),.42,.1,.26],
+ tam:[R=>MU_lp(MU_hp(MU_rau(R,.11,18,t=>EX(-t*32)*.5),R,3400),R,6400,2),.13,-.26,.08]};
 // Klangschnipsel nach Bedarf. Alle vier Halbtöne ein eigener, dazwischen wird leicht schneller oder langsamer abgespielt
 const MU_sm=new Map(),MU_key=(i,m)=>MU_D[i]?i:i+round(m/4)*4;
 function MU_kalk(i,m){const D=MU_D[i],R=D?32000:MU_I[i][7],r=round(m/4)*4,f=MU_f(r);let y=D?D[0](R):MU_I[i][0](f,R,MU_I[i][4]);const wf=y.wf||f;let ls=0;if(!D&&MU_I[i][5]){/* Schleife mit Überblendung */ls=floor(MU_I[i][5]*R);const x=min(ls-1,floor(R*.35)),e=y.length;for(let j=0;j<x;j++){const u=j/x;y[e-x+j]=y[e-x+j]*sqrt(1-u)+y[ls-x+j]*sqrt(u)}let p=1e-9;for(const v of y)if(abs(v)>p)p=abs(v);for(let j=0;j<e;j++)y[j]*=.9/p}else MU_nor(y);return{y,R,wf,ls}}
@@ -5509,6 +5509,10 @@ const MU_ac=new Map();function MU_akk(s,tr=0){const k=s+tr;let c=MU_ac.get(k);if
 // ---------- Begleitarten: füllen einen Takt. E(Schlag, Instrument, Ton, Dauer, Stärke, Schicht) ----------
 const MU_gr=(E,l,i,v,L,w)=>{for(const t of l)E(t,i,w||0,.2,v,L)},MU_acc=(E,t,i,c,d,v,L,o=0)=>{for(const n of c.v.slice(0,3))E(t,i,n+o,d,v,L)};
 const MU_ST={
+ // gemütlich und beschwingt: Kontrabass, Gitarre auf dem Nachschlag, Fingerschnippen
+ gem(q,E){const c=q.c(0),d=q.c(2);E(0,'kbs',c.b,.9,.95,0);E(1.5,'kbs',c.f,.4,.55,1);E(2,'kbs',d===c?c.f:d.b,.9,.85,0);if(q.i%2)E(3.5,'kbs',d.b+(d.mi?3:4),.4,.5,2);for(let k=0;k<4;k++){const a=k<2?c:d;MU_acc(E,k+.5,'cle',a,.3,k%2?.6:.46,0);if(q.lv>1&&k%2)E(k,'cle',a.v[0],.25,.4,2)}E(0,'kis',0,.2,.9,1);E(2,'kis',0,.2,.75,1);if(q.lv>1)E(2.5,'kis',0,.2,.4,2);for(const k of[1,3])E(k,'clp',0,.2,.5,1);for(let k=0;k<4;k++)E(k+.5,'shk',0,.1,.6,1);if(q.lv>1){E(0,'str',c.v[1],1.9,.42,2);E(2,'str',d.v[1],1.9,.42,2)}if(q.lv>2){E(0,'epi',c.v[2]+12,1.6,.32,3);E(2,'epi',d.v[0]+12,1.6,.28,3)}if(q.z)E(3.5,'toh',0,.2,.5,1)},
+ // ruhig am Klavier: gebrochene Akkorde, weiche Streicher
+ oma(q,E){const c=q.c(0),d=q.c(2);for(let k=0;k<8;k++){const a=k<4?c:d,n=[a.v[0]-12,a.v[1]-12,a.v[2]-12,a.v[1]-12][k%4];E(k/2,'cle',n<48?n+12:n,.6,k%4?.42:.6,0)}E(0,'kbs',c.b,1.8,.8,0);E(2,'kbs',d===c?c.f:d.b,1.8,.7,0);if(q.lv>1){E(0,'str',c.v[0],1.95,.55,2);E(0,'str',c.v[2],1.95,.5,2);E(2,'str',d.v[0],1.95,.55,2);E(2,'str',d.v[2],1.95,.5,2)}E(0,'kis',0,.2,.6,1);if(q.lv>2)E(2.5,'kis',0,.2,.4,2);for(const k of[1,3])E(k,'rim',0,.2,.42,2);for(let k=0;k<4;k++)E(k+.5,'shk',0,.1,.45,2)},
  // Blasmusik: Tuba, Nachschlag, kleine Trommel
  polka(q,E){for(let k=0;k<q.n;k++){const c=q.c(k);E(k,'tub',k%2?c.f:c.b,.42,.9,0);MU_acc(E,k+.5,q.a||'akb',c,.24,.62,0);E(k,'kik',0,.2,.5,1);E(k+.5,'snb',0,.2,.8,1);if(q.lv>2){E(k+.25,'hat',0,.1,.4,2);E(k+.75,'hat',0,.1,.5,2)}}if(q.i%2===0)E(0,'hrn',q.c(0).v[1],q.n*1.9,.42,2);if(q.i%8===0)E(0,'cra',0,1,.7,2);if(q.z)MU_gr(E,[q.n-.75,q.n-.5,q.n-.25],'snr',.5,1)},
  walz(q,E){const c=q.c(0);E(0,'tub',q.i%2?c.f:c.b,.8,.95,0);for(const k of[1,2]){MU_acc(E,k,q.a||'akb',q.c(k),.4,.6,0);E(k,'snb',0,.2,.6,1)}E(0,'kis',0,.2,.8,1);E(0,'str',c.v[2],2.9,.5,2);E(0,'str',c.v[0],2.9,.5,2);if(q.i%8===0)E(0,'cra',0,1,.55,2);if(q.z)MU_gr(E,[2,2.33,2.66],'snr',.4,1)},
@@ -5555,18 +5559,18 @@ function MU_stk(k){const d=MU_T[k];if(d.fertig)return d.fertig;const P=[],W=[];f
 
 // ---------- Hintergrundstücke (eigene Kompositionen). t: Teile mit [Akkorde, Melodie], form: Ablauf ----------
 const MU_T={
-menu:{ton:'F dur',bpm:104,sw:.12,st:'lofi',ld:'zit',l2:'akk',l3:'zit',form:'I1 A1 A2+ B2~ A2+ C2 B3+ A3~',t:{
- A:['F|Dm|Bb|C7|F|Dm|Gm,C7|F','5e 3 5 1\' 3\'q 2\'e 1\' | 6q. 5e 6q rq | 4e 2 4 6 2\'q 1\'e 6 | 5h. rq | 5e 3 5 1\' 3\'q 4\'e 3\' | 2\'q. 1\'e 6q rq | 4e 6 2\' 1\' 7q 2\' | 1\'h. rq'],
- B:['Bb|F|Gm|C7|Bb|F|G7|C7','6q. 1\'e 4\'q 3\'e 2\' | 1\'q. 6e 5q rq | 2\'q. 4\'e 2\'q 1\'e 6 | 5h. rq | 6q. 1\'e 4\'q 5\'e 4\' | 3\'q 1\' 5h | #4q. 6e 2\'q 1\' | 7h 2\'q rq'],
- C:['Dm|Am|Bb|F|Gm|Dm|Bb|C7','6h 1\'h | 3\'h. rq | 2\'q 1\' 6 4 | 5h. rq | 4h 6h | 1\'h. 6q | 6q 5 4 2 | 5h. rq']}},
+menu:{ton:'F dur',bpm:112,sw:.1,st:'gem',ld:'flo',l2:'klr',l3:'zit',form:'I1 A1 A2 B2+ A3+ C1~ B3+ A3+',t:{
+ A:['F|F|Bb|C7|F|Dm|Gm,C7|F','5e 5 6 5 3q 1 | 5e 5 6 5 1\'h | 6e 6 1\' 6 4q 6 | 5h. rq | 5e 5 6 5 3q 1 | 6e 6 1\' 6 3\'h | 2\'q 1\'e 6 7q 2\' | 1\'h. rq'],
+ B:['Bb|F|C7|F|Bb|F|G7|C7','4\'q. 3\'e 4\'q 6 | 3\'q. 2\'e 1\'h | 2\'q 2\'e 3\' 2\'q 7 | 1\'q 5 3\'h | 4\'q. 3\'e 4\'q 6\' | 5\'q 3\' 1\'h | 2\'q. 1\'e 6q #4 | 5h rq 5'],
+ C:['Dm|Bb|F|C7|Dm|Bb|Gm|C7','3\'h 1\' | 4\'h 1\' | 3\'q 2\'e 1\' 5h | 5h. rq | 3\'h 1\' | 4\'h 6 | 2\'q 4\'e 2\' 1\'q 6 | 5h. rq']}},
 lobby:{ton:'C dur',bpm:112,st:'funk',ld:'epi',l2:'trp',l3:'epi',form:'I1 A1 A2 B2~ A3+ C1- B3~+ A2',t:{
  A:['C|Am|F|G7|C|Am|Dm|G7','1\'q re 5e 6 5 3q | 1\'q re 6e 5q 3 | 4q re 6e 1\' 6 4q | 5q. 4e 2q rq | 1\'q re 5e 6 5 3q | 6q re 3\'e 2\'q 1\' | 2\'e 1\' 6 4 6q 4 | 5h rh'],
  B:['F|C|Dm|Am|F|C|D7|G7','6e 1\' rq 6e 4 6q | 5q. 3e 5h | 4e 6 rq 4e 2 4q | 3h. rq | 6e 1\' rq 6e 1\' 4\'q | 3\'q. 2\'e 1\'h | #4e 6 1\' 2\' 1\'q 6 | 7q 2\' 5h'],
  C:['Am|F|C|G7|Am|F|Dm|G7','']}},
-kueche:{ton:'G dur',bpm:96,sw:.16,st:'swing',ld:'klr',l2:'kla',l3:'kla',form:'I1 A1 A2+ B2 A2~ C1- B3 A2',t:{
- A:['G|Em|Am|D7|G|Em|Am,D7|G','5q 3e 5 6q 5 | 3h. rq | 4e 6 1\' 6 4q 3 | 2h. rq | 5q 3e 5 1\'q 7 | 3\'q. 2\'e 7h | 1\'e 7 6 4 #4q 2 | 1h. rq'],
- B:['C|G|A7|D7|C|G|A7,D7|G','4\'q. 3\'e 1\'q 6 | 5q 3 5h | 6q. 5e 3q #1 | 2h. rq | 4q 6 1\' 4\' | 3\'q. 1\'e 5h | 6e 5 3 #1 2q 7 | 1\'h. rq'],
- C:['Em|C|G|D7|Em|C|Am|D7','']}},
+kueche:{ton:'G dur',bpm:84,st:'oma',ld:'kla',l2:'flo',l3:'zit',form:'I1 A1 A2 B2 A2~+ C2 B3+ A3~',t:{
+ A:['G|C|G|D7|Em|C|Am,D7|G','3h 5q 3 | 6h 1\'q 6 | 5h. 3q | 2h. rq | 3\'h 7q 5 | 6h 1\'q 6 | 4q 6 2\' 7 | 1\'h. rq'],
+ B:['C|D|Bm|Em|C|D7|G|D7','4\'q 3\'e 2\' 1\'q 6 | 2\'h 7q 5 | 3\'q. 2\'e 7h | 5h. rq | 4\'q 3\'e 2\' 1\'q 6 | 2\'q 4\' 7 2\' | 1\'h 5 | 5h. rq'],
+ C:['Em|Bm|C|G|Em|Bm|Am|D7','5h 1\'q 3\' | 2\'h. rq | 1\'q 6 4 6 | 5h. rq | 5h 1\'q 3\' | 5\'h 2\' | 4\'q 2\' 1\' 6 | 7h. rq']}},
 intro:{ton:'D moll',bpm:120,st:'orch',ld:'piz',l3:'mar',gm:.7,form:'A0 A1 B2 A2+',t:{
  A:['Dm|Bb|Gm|A7|Dm|Bb|Gm,A7|Dm','1\'e r 5 r 3 5 1\'q | 6e r 4 r 6 1\' 6q | 4e r 6 r 1\' 6 4q | 5h rh | 1\'e r 5 r 3 5 1\'q | 2\'e r 6 r 4 6 2\'q | 1\'e 6 4 6 #7 5 2q | 1h rh'],
  B:['F|C|Gm|A7','3\'q 5e 3\' 2\'q 1\' | 7q 2 5 7 | 1\'q 6e 4 6q 1\' | #7h 2\'h']}},
@@ -5676,14 +5680,14 @@ return[
 
 // ---------- Laufwerk: zwei Stücke können ineinander übergehen ----------
 let MU_x=null,MU_dk=null,MU_ws=0,MU_wn=0;
-const MU_LG={menu:2.24,lobby:1.35,kueche:0.79,intro:2.07,tour:1.21,duel:1.85,akt2:2.18,akt3:1.26,denk:1.29,coop:1.94,boss:1.81,sieg:2.04,p_alm:1.54,p_suppe:1.19,p_winter:1.12,p_jahr:1.03,p_wein:1.49,p_spuk:0.64,p_vulkan:1.67,beet5:1.56,elise:1.8,ode:2.24,tuerk:2.24,moz40:2.24,donau:2.24,cancan:1.44,tell:1.4,berg:1.23,enter:1.19,kanon:1.25,augustin:1.11,jingle:1.25,korob:2.24,menuett:1.02,sailor:1.65,saints:1.28,greens:1.08,auld:1.48,krach:1.24,schmalz:1.53,blitz:1.48},MU_PE={menu:0.817,lobby:0.634,kueche:0.97,intro:0.883,tour:0.84,duel:0.513,akt2:0.587,akt3:0.636,denk:0.986,coop:0.547,boss:0.489,sieg:0.612,p_alm:0.699,p_suppe:0.665,p_winter:0.807,p_jahr:0.747,p_wein:1.029,p_spuk:1.105,p_vulkan:0.604},MU_PL={};
+const MU_LG={menu:1.002,lobby:1.366,kueche:1.186,intro:1.981,tour:1.235,duel:2.003,akt2:2.476,akt3:1.232,denk:1.376,coop:2.335,boss:1.527,sieg:2.409,p_alm:1.402,p_suppe:1.378,p_winter:1.313,p_jahr:1.068,p_wein:1.551,p_spuk:0.969,p_vulkan:1.916,beet5:1.489,elise:2.035,ode:2.662,tuerk:1.635,moz40:2.498,donau:2.15,cancan:1.491,tell:1.432,berg:1.257,enter:1.179,kanon:1.216,augustin:1.136,jingle:1.594,korob:0.993,menuett:1.118,sailor:1.482,saints:1.622,greens:1.674,auld:1.713,krach:1.146,schmalz:1.528,blitz:1.328},MU_PE={menu:0.613,lobby:0.482,kueche:0.769,intro:0.605,tour:0.768,duel:0.388,akt2:0.445,akt3:0.629,denk:0.812,coop:0.462,boss:0.438,sieg:0.467,p_alm:0.69,p_suppe:0.518,p_winter:0.563,p_jahr:0.66,p_wein:0.734,p_spuk:0.673,p_vulkan:0.524},MU_PL={};
 // Ausgänge anlegen, sobald der Ton erlaubt ist (Aufruf aus audio())
 function MU_an(x){const l=MU_aus(x),G=(v,z)=>{const g=x.createGain();g.gain.value=v;g.connect(z);return g};mast=G(.5*MU_vol('E'),l);musG=G(.28,l);MU_x={x,l,m:G(MU_vol('M'),musG),t:G(max(MU_vol('M'),MU_vol('E'))*.28,l),vM:-1,vE:-1,du:1};MU_dk=null;MU_tk=null;for(const k in MU_FX)MU_hol(k,0)}
 const MU_ha=k=>MU_x['h'+k]||(MU_x['h'+k]=MU_hall(MU_x.x,MU_x[k]));
 // Berechnen in kleinen Häppchen, damit kein Bild ausfällt
 const MU_auf=[];let MU_rt=0;function MU_ruf(){if(!MU_rt)MU_rt=setTimeout(()=>{MU_rt=0;const e=performance.now()+4;while(MU_auf.length&&performance.now()<e)try{MU_auf.shift()()}catch(q){if(!MU_ruf.e)console.error(q);MU_ruf.e=1}if(MU_auf.length)MU_ruf()},26)}
 // Gerechnet wird in einem eigenen Faden, damit kein Bild ausfällt. Geht das nicht, in kleinen Häppchen nebenbei
-let MU_wk,MU_wt=new Map();function MU_werk(){if(MU_wk!==undefined)return MU_wk;MU_wk=null;try{const F={MU_f,MU_tab,MU_ton,MU_sai,MU_teil,MU_st1,MU_lp,MU_hp,MU_plus,MU_nor,MU_rau,MU_wob,MU_amp,MU_kalk,MU_gl,MU_ver,MU_leer,MU_wind,MU_bl},L=t=>'{'+Object.entries(t).map(([k,v])=>k+':['+String(v[0])+','+JSON.stringify(v.slice(1)).slice(1)).join(',\n')+'}',c='const {min,max,abs,floor,sin,cos,sqrt,round,sign,PI,exp:EX}=Math,TAU=PI*2,MU_R='+MU_R+',rng='+rng+';\n'+Object.entries(F).map(([k,f])=>'const '+k+'='+f).join(';\n')+';\nconst MU_I='+L(MU_I)+',MU_D='+L(MU_D)+',MU_FX='+L(MU_FX)+';\nonmessage=e=>{const[k,i,m]=e.data;let q;if(i===0){q=Array.from({length:MU_FX[k][2]},(_,v)=>MU_nor(MU_FX[k][0](v)));postMessage([k,q],q.map(y=>y.buffer))}else{q=MU_kalk(i,m);postMessage([k,q],[q.y.buffer])}};',u=URL.createObjectURL(new Blob([c],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>{const[k,q]=e.data;MU_wt.delete(k);if(Array.isArray(q)){if(!MU_fb[k])MU_fb[k]=q}else if(!MU_sm.has(k))MU_leg(k,q)};w.onerror=()=>{MU_wk=null;for(const f of MU_wt.values())MU_auf.push(f);MU_wt.clear();MU_ruf()};MU_wk=w}catch(e){MU_wk=null}return MU_wk}
+let MU_wk,MU_wt=new Map();function MU_werk(){if(MU_wk!==undefined)return MU_wk;MU_wk=null;try{const F={MU_f,MU_tab,MU_ton,MU_zup,MU_teil,MU_teil2,MU_lp,MU_hp,MU_plus,MU_nor,MU_rau,MU_wob,MU_amp,MU_kalk,MU_gl,MU_ver,MU_leer,MU_wind,MU_bl},L=t=>'{'+Object.entries(t).map(([k,v])=>k+':['+String(v[0])+','+JSON.stringify(v.slice(1)).slice(1)).join(',\n')+'}',c='const {min,max,abs,floor,sin,cos,sqrt,round,sign,PI,exp:EX}=Math,TAU=PI*2,MU_R='+MU_R+',rng='+rng+';\n'+Object.entries(F).map(([k,f])=>'const '+k+'='+f).join(';\n')+';\nconst MU_I='+L(MU_I)+',MU_D='+L(MU_D)+',MU_FX='+L(MU_FX)+';\nonmessage=e=>{const[k,i,m]=e.data;let q;if(i===0){q=Array.from({length:MU_FX[k][2]},(_,v)=>MU_nor(MU_FX[k][0](v)));postMessage([k,q],q.map(y=>y.buffer))}else{q=MU_kalk(i,m);postMessage([k,q],[q.y.buffer])}};',u=URL.createObjectURL(new Blob([c],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>{const[k,q]=e.data;MU_wt.delete(k);if(Array.isArray(q)){if(!MU_fb[k])MU_fb[k]=q}else if(!MU_sm.has(k))MU_leg(k,q)};w.onerror=()=>{MU_wk=null;for(const f of MU_wt.values())MU_auf.push(f);MU_wt.clear();MU_ruf()};MU_wk=w}catch(e){MU_wk=null}return MU_wk}
 function MU_hol(k,i,m){if(MU_wt.has(k)||(i===0?MU_fb[k]:MU_sm.has(k)))return;const w=MU_werk(),f=i===0?()=>MU_fxb(k):()=>MU_smp(i,m);if(w){MU_wt.set(k,f);w.postMessage([k,i,m])}else{MU_auf.push(f);MU_ruf()}}
 // Alle Klänge eines Stücks bestellen. Liefert die Namen, damit man weiß, wann alles da ist
 function MU_vor(o,z){const n=new Map(),a=(i,m)=>n.set(MU_key(i,m),[i,m]);for(const e of o.ev)a(e.i,e.m);if(z)for(const q of o.nts)a(q.i,q.m);for(const[k,[i,m]]of n)MU_hol(k,i,m);return[...n.keys()]}
@@ -5709,7 +5713,7 @@ function MU_silv(){const d=MU_si,n=AC.currentTime;if(!SV_po||d.i>=d.ev.length&&n
 
 // ---------- Effekte: fertige Klänge, auf die laufende Musik gestimmt, bei Wiederholung leicht anders ----------
 // Name: [Berechnung(Fassung, Rate), Lautstärke, Fassungen, Mindestabstand (s), gestimmt?]
-const MU_R=32000,MU_gl=(f,L,v=1,d=.3)=>MU_teil(f,MU_R,L,[[1,v,d],[2,v*.3,d*.5],[2.76,v*.22,d*.35],[5.4,v*.08,d*.2]]),MU_ver=(y,a,z)=>{const o=floor(z*MU_R);for(let i=0;i<a.length&&i+o<y.length;i++)y[i+o]+=a[i];return y},MU_leer=L=>new Float32Array(floor(MU_R*L)),
+const MU_R=32000,MU_gl=(f,L,v=1,d=.3)=>MU_teil(f,MU_R,L,[[1,v,d],[2,v*.26,d*.5],[3,v*.12,d*.3],[4,v*.05,d*.2]]),MU_ver=(y,a,z)=>{const o=floor(z*MU_R);for(let i=0;i<a.length&&i+o<y.length;i++)y[i+o]+=a[i];return y},MU_leer=L=>new Float32Array(floor(MU_R*L)),
  MU_wind=(L,a,b,h,s)=>{/* Rauschen, dessen Farbe wandert */const n=floor(MU_R*L),y=new Float32Array(n),r=rng(s);let l=0,k=0;for(let i=0;i<n;i++){const u=i/n,f=a*(b/a)**u,q=1-EX(-TAU*f/MU_R),v=r()*2-1;l+=(v-l)*q;k+=(l-k)*q*.4;y[i]=(l-k)*h(u)}return y},
  MU_bl=(f,L,t=.02)=>MU_ton(f,MU_R,L,{a:k=>EX(-((k-2)**2)/9),at:t,v:[0,6],dk:L*.6,su:.25});
 const MU_FX={
@@ -5733,7 +5737,7 @@ const MU_FX={
  fwz:[v=>MU_plus(MU_wob(MU_R,.5,t=>[480,540][v]*2**(t*2.8),t=>sin(PI*min(1,t*2))*.5),MU_wind(.5,1500,5000,u=>sin(PI*u)*.5,9)),.1,2,.08],
  wab:[v=>MU_wob(MU_R,.42,t=>[210,240][v]*(1+.32*sin(t*48)*EX(-t*4)),t=>min(1,t*120)*EX(-t*7)),.25,2,.05],
  lok:[()=>{const y=MU_leer(.66);for(const t of[0,.27]){const L=t?.36:.2;for(const f of[740,880,1108.7])MU_ver(y,MU_ton(f,MU_R,L,{a:k=>[0,1,.3,.1][k]||0,at:.03,dk:.25,su:.4,ns:.3}),t)}return y},.24,1,.1],
- klonk:[v=>MU_teil([1,1.06][v],MU_R,.4,[[523,.6,.1],[1244,.5,.08],[1893,.35,.05],[2790,.22,.03]]),.3,2,.04],
+ klonk:[v=>MU_teil([1,1.06][v],MU_R,.4,[[392,.8,.09],[784,.4,.06],[1176,.2,.035]]),.3,2,.04],
  daneben:[v=>MU_plus(MU_wob(MU_R,.1,t=>[96,108][v]+60*EX(-t*60),t=>EX(-t*34)),MU_lp(MU_rau(MU_R,.05,v+3,t=>EX(-t*90)*.6),MU_R,1100)),.34,2,.04]};
 const MU_fb={},MU_fl={};function MU_fxb(k){return MU_fb[k]||(MU_fb[k]=Array.from({length:MU_FX[k][2]},(_,v)=>MU_nor(MU_FX[k][0](v))))}
 const MU_ver12=k=>k>6?k-12:k;
@@ -5741,7 +5745,7 @@ function MU_sf(k,L=1){if(!AC||AC.state!=='running'||!MU_x)return;const q=MU_FX[k
 for(const k in MU_FX)SF[k]=()=>MU_sf(k);
 
 // ---------- Musikspiel „Polka-Takt“: die Melodie eines bekannten Stücks selbst spielen ----------
-let MU_tk=null,MU_wahl=-1;const MU_TP={beet5:0.801,elise:1.163,ode:0.84,tuerk:1.133,moz40:0.964,donau:1.476,cancan:0.952,tell:0.971,berg:0.874,enter:1.24,kanon:0.841,augustin:1.237,jingle:1.211,korob:1.139,menuett:1.287,sailor:0.761,saints:1.265,greens:1.365,auld:0.928,krach:0.86,schmalz:0.696,blitz:0.757},MU_O0=2.6,MU_N0=[940,1];
+let MU_tk=null,MU_wahl=-1;const MU_TP={beet5:0.676,elise:0.936,ode:0.653,tuerk:1.124,moz40:0.748,donau:1.078,cancan:0.954,tell:0.978,berg:0.707,enter:0.876,kanon:0.703,augustin:1.176,jingle:0.905,korob:1.121,menuett:0.941,sailor:0.652,saints:0.965,greens:0.794,auld:0.701,krach:0.736,schmalz:0.57,blitz:0.652},MU_O0=2.6,MU_N0=[940,1];
 const MU_lat=()=>AC?clamp(num(AC.outputLatency)||num(AC.baseLatency)||.02,0,.4):0;
 // Welche Melodienoten werden getippt? Dichte Läufe hängen als Schweif an der Note davor und klingen mit
 function MU_ziele(o,sr){const N=o.nts,L=o.len,br=o.d.tb===1.5?1.5:1;let A=N.map((n,i)=>{const f=((n.b%br)+br)%br/br,k=Math.round(f*12)/12;return{n,i,s:(k===0||k===1?3:k===.5?2:br===1.5&&abs(k-1/3)<.05||br===1.5&&abs(k-2/3)<.05?2:k===.25||k===.75?1:.5)+.4*min(1,n.d)+(n.b%(o.d.tb||4)===0?.5:0)+(!i||n.t-N[i-1].t-N[i-1].d>.07?1.6:0)/* Beginn einer Phrase */}});const gp=t=>lerp(.325,.245,clamp(t/L*1.15,0,1));for(;;){let b=-1,w=1;for(let i=1;i<A.length;i++){const q=(A[i].n.t-A[i-1].n.t)/gp(A[i].n.t);if(q<w-1e-6){w=q;b=i}}if(b<0||w>.985)break;A.splice(A[b-1].s<A[b].s?b-1:b,1)}
@@ -8092,7 +8096,7 @@ let Q_L=[];
 // Neue Fassung im Hintergrund holen und in einem ruhigen Moment wechseln. Nie in einer Partie. Aus der Lobby kommt man in denselben Raum zurück.
 const AU={v:'',da:'',t:0,tip:0,laed:0,n:0,vor:performance.now()},AU_z=v=>String(v).split('.').map(q=>+q||0),AU_neuer=(a,b)=>{const x=AU_z(a),y=AU_z(b);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false},
  AU_geht=()=>!inClaude()&&/^https?:$/.test(location.protocol)&&!self.KK_AUTO,AU_K='knoedel-au';
-const AU_NEUES=['Kritzelei: Wählt am Ende euer Lieblingsbild und teilt alle Bilder als Foto.','Neuer Modus Knödel-Kritzelei: Einer malt, die anderen raten live mit.','Bewerte Minispiele nach der Runde mit Daumen hoch oder runter. Was euch gefällt, kommt öfter.','Blindes Herumtippen bringt bei Spieß, Magnet, Suppenangel, Hütchen und Brecher nichts mehr.','Topf-Schlacht: Gruppen ab 3 Steinen zählen zur Kombo, Paare halten sie am Laufen. Neue Reihen kommen wieder in einem Ruck.','Die App aktualisiert sich ab jetzt selbst. Schließen und neu öffnen ist nicht mehr nötig.','In Denk- und Tippspielen rollen alle unten auf der Rollbahn live um die Wette.','20 Arena-Spiele haben eigene Schauplätze, die Knödel-Party sieben neue Landkarten.','Freunde siehst du im Hauptmenü live und kommst mit einem Tippen dazu.'];
+const AU_NEUES=['Neue Menülieder und warme Instrumente: Der metallische Klang ist weg.','Kritzelei: Wählt am Ende euer Lieblingsbild und teilt alle Bilder als Foto.','Neuer Modus Knödel-Kritzelei: Einer malt, die anderen raten live mit.','Bewerte Minispiele nach der Runde mit Daumen hoch oder runter. Was euch gefällt, kommt öfter.','Blindes Herumtippen bringt bei Spieß, Magnet, Suppenangel, Hütchen und Brecher nichts mehr.','Topf-Schlacht: Gruppen ab 3 Steinen zählen zur Kombo, Paare halten sie am Laufen. Neue Reihen kommen wieder in einem Ruck.','Die App aktualisiert sich ab jetzt selbst. Schließen und neu öffnen ist nicht mehr nötig.','In Denk- und Tippspielen rollen alle unten auf der Rollbahn live um die Wette.','20 Arena-Spiele haben eigene Schauplätze, die Knödel-Party sieben neue Landkarten.','Freunde siehst du im Hauptmenü live und kommst mit einem Tippen dazu.'];
 async function AU_schau(jetzt){if(!AU_geht()||document.hidden||AU.laed||performance.now()-AU.t<(jetzt?4000:90000))return;AU.t=performance.now();AU.laed=1;try{const v=(await(await fetch('knoedel-version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d[\d.]{0,7}$/.test(v)||!AU_neuer(v,VER)||v===AU.da){AU.laed=0;return}AU.v=v;
   /* erst wechseln, wenn die neue Fassung wirklich vollständig hier ist */const s=await(await fetch('knoedel-krawall.html?v='+v,{cache:'reload'})).text();if(s.includes("const VER='"+v+"'")&&s.trimEnd().endsWith('</html>')){try{if(self.caches){const c=await caches.open('knoedel-1');await c.put(new URL('knoedel-krawall.html',location.href).href,new Response(s,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}}catch(e){}AU.da=v}}catch(e){}AU.laed=0}
 // Höchstens zweimal je Fassung von selbst: kommt trotzdem die alte, fragt die App nur noch
